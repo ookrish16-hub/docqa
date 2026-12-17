@@ -24,3 +24,29 @@ def extract(file: UploadFile):
 @app.get("/search")
 def find(question: str):
     return {"results": search(question)}
+from answer import generate_answer
+
+@app.get("/ask")
+def ask(question: str):
+    chunks = search(question)
+    if not chunks:
+        raise HTTPException(400, "Upload a PDF first")
+    return {"answer": generate_answer(question, chunks), "sources": chunks}
+
+from answer import generate_answer
+
+@app.get("/ask")
+def ask(question: str):
+    chunks = search(question)
+    if not chunks:
+        raise HTTPException(400, "Upload a PDF first")
+    return {"answer": generate_answer(question, chunks), "sources": chunks}
+
+from answer import generate_answer
+
+@app.get("/ask")
+def ask(question: str):
+    chunks = search(question)
+    if not chunks:
+        raise HTTPException(400, "Upload a PDF first")
+    return {"answer": generate_answer(question, chunks), "sources": chunks}
