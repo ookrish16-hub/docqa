@@ -1,9 +1,10 @@
 from fastapi import FastAPI, UploadFile, HTTPException
 from pypdf import PdfReader
 from chunker import chunk_pages
-from search import index, search
+from search import index, search, load_saved
 
 app = FastAPI()
+load_saved()
 
 @app.post("/extract")
 def extract(file: UploadFile):

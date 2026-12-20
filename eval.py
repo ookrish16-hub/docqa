@@ -34,7 +34,7 @@ TESTS = [
 reader = PdfReader(PDF)
 pages = [{"page": n, "text": p.extract_text() or ""}
          for n, p in enumerate(reader.pages, 1)]
-index(chunk_pages(pages))
+index(chunk_pages(pages), persist=False)
 
 modes = sys.argv[2:] or ["vector", "bm25", "hybrid"]
 for mode in modes:

@@ -2,6 +2,8 @@ import re
 from rank_bm25 import BM25Okapi
 from sentence_transformers import SentenceTransformer
 
+import storage
+
 _model = None
 store = {"chunks": [], "vectors": None, "bm25": None}
 
@@ -21,11 +23,26 @@ def tokenize(text):
     return [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
 
 
-def index(chunks):
-    texts = [c["text"] for c in chunks]
-    store["vectors"] = get_model().encode(texts, normalize_embeddings=True)
-    store["bm25"] = BM25Okapi([tokenize(t) for t in texts])
+def _set(chunks, vectors):
     store["chunks"] = chunks
+    store["vectors"] = vectors
+    store["bm25"] = BM25Okapi([tokenize(c["text"]) for c in chunks])
+
+
+def index(chunks, persist=True):
+    texts = [c["text"] for c in chunks]
+    vectors = get_model().encode(texts, normalize_embeddings=True)
+    _set(chunks, vectors)
+    if persist:
+        storage.save(chunks, vectors)
+
+
+def load_saved():
+    """Restore the last indexed document from the database, if there is one."""
+    chunks, vectors = storage.load()
+    if chunks:
+        _set(chunks, vectors)
+    return len(chunks)
 
 
 def _rank_vector(question):
